@@ -1,6 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { GlassNav } from "@/components/layout/glass-nav";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { AmbientProvider } from "@/components/ambient/ambient-provider";
+import { ParticleField } from "@/components/ambient/particle-field";
+import { RippleLayer } from "@/components/ambient/ripple-layer";
+import { RouteTransition } from "@/components/layout/route-transition";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -26,9 +30,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a className="skip-link" href="#main-content">跳到主要内容</a>
         <div aria-hidden="true" className="ambient-fallback" />
-        <GlassNav />
-        {children}
-        <SiteFooter />
+        <AmbientProvider>
+          <ParticleField />
+          <RippleLayer />
+          <GlassNav />
+          <RouteTransition>{children}</RouteTransition>
+          <SiteFooter />
+        </AmbientProvider>
       </body>
     </html>
   );

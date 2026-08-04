@@ -1,14 +1,15 @@
 import Link from "next/link";
 import { SoundMark } from "@/components/ambient/sound-mark";
+import { ScrollScene } from "@/components/motion/scroll-scene";
 import { homeCopy } from "@/lib/content";
 
 export default function HomePage() {
   return (
     <main id="main-content">
-      <section className="hero">
+      <ScrollScene className="hero">
         <div aria-hidden="true" className="hero-orbit hero-orbit-one" />
         <div aria-hidden="true" className="hero-orbit hero-orbit-two" />
-        <div className="hero-content">
+        <div className="hero-content" data-scroll-layer>
           <p className="eyebrow">{homeCopy.eyebrow}</p>
           <div className="hero-mark-wrap">
             <SoundMark active />
@@ -21,7 +22,7 @@ export default function HomePage() {
           </Link>
         </div>
         <p className="scroll-cue"><span />向下，靠近声音</p>
-      </section>
+      </ScrollScene>
     </main>
   );
 }
