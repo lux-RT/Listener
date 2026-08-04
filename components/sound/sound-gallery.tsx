@@ -6,16 +6,15 @@ import type { SoundTrack } from "@/lib/content";
 import { SoundCard } from "./sound-card";
 
 export function SoundGallery({ tracks }: { tracks: readonly SoundTrack[] }) {
-  const controllerRef = useRef<ReturnType<typeof createAudioController> | null>(null);
-  if (!controllerRef.current) controllerRef.current = createAudioController();
-  const controller = controllerRef.current;
+  const [controller] = useState(createAudioController);
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const audioRef = useRef<HTMLAudioElement>(null);
   const [errorId, setErrorId] = useState<string | null>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
 
   const toggle = async (track: SoundTrack) => {
     const audio = audioRef.current;
-    if (!audio) return;
+    if (!audio || loadingId) return;
 
     if (snapshot.activeId === track.id) {
       audio.pause();
@@ -24,6 +23,7 @@ export function SoundGallery({ tracks }: { tracks: readonly SoundTrack[] }) {
     }
 
     setErrorId(null);
+    setLoadingId(track.id);
     audio.pause();
     audio.src = track.source;
     audio.loop = true;
@@ -33,6 +33,8 @@ export function SoundGallery({ tracks }: { tracks: readonly SoundTrack[] }) {
     } catch {
       controller.pause();
       setErrorId(track.id);
+    } finally {
+      setLoadingId(null);
     }
   };
 
@@ -42,8 +44,10 @@ export function SoundGallery({ tracks }: { tracks: readonly SoundTrack[] }) {
       {tracks.map((track) => (
         <SoundCard
           active={snapshot.activeId === track.id}
+          disabled={loadingId !== null}
           error={errorId === track.id}
           key={track.id}
+          loading={loadingId === track.id}
           onToggle={() => void toggle(track)}
           track={track}
         />

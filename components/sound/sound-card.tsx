@@ -4,10 +4,12 @@ type SoundCardProps = {
   track: SoundTrack;
   active: boolean;
   error: boolean;
+  loading: boolean;
+  disabled: boolean;
   onToggle: () => void;
 };
 
-export function SoundCard({ track, active, error, onToggle }: SoundCardProps) {
+export function SoundCard({ track, active, error, loading, disabled, onToggle }: SoundCardProps) {
   return (
     <article className={`sound-card glass-card ${active ? "is-playing" : ""}`}>
       <div className="sound-card-top">
@@ -22,8 +24,8 @@ export function SoundCard({ track, active, error, onToggle }: SoundCardProps) {
           <h2>{track.title}</h2>
           <p>{track.place}</p>
         </div>
-        <button aria-label={`${active ? "暂停" : "播放"} ${track.title}`} aria-pressed={active} onClick={onToggle} type="button">
-          <span aria-hidden="true">{active ? "Ⅱ" : "▶"}</span>
+        <button aria-label={`${loading ? "正在加载" : active ? "暂停" : "播放"} ${track.title}`} aria-pressed={active} disabled={disabled} onClick={onToggle} type="button">
+          <span aria-hidden="true">{loading ? "···" : active ? "Ⅱ" : "▶"}</span>
         </button>
       </div>
       {error ? <p className="sound-error" role="status">声音暂时未能抵达，请稍后再试。</p> : null}

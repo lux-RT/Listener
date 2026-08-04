@@ -10,21 +10,22 @@ export function RippleLayer() {
   const timers = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   useEffect(() => {
+    const activeTimers = timers.current;
     const addRipple = (event: PointerEvent) => {
       const id = ++idRef.current;
       setRipples((current) => [...current.slice(-3), { id, x: event.clientX, y: event.clientY }]);
       const timer = setTimeout(() => {
         setRipples((current) => current.filter((ripple) => ripple.id !== id));
-        timers.current.delete(timer);
+        activeTimers.delete(timer);
       }, 900);
-      timers.current.add(timer);
+      activeTimers.add(timer);
     };
 
     window.addEventListener("pointerdown", addRipple, { passive: true });
     return () => {
       window.removeEventListener("pointerdown", addRipple);
-      timers.current.forEach(clearTimeout);
-      timers.current.clear();
+      activeTimers.forEach(clearTimeout);
+      activeTimers.clear();
     };
   }, []);
 

@@ -11,12 +11,16 @@ function Particles({ count }: { count: number }) {
   const pointer = useAmbientPointer();
   const positions = useMemo(() => {
     const array = new Float32Array(count * 3);
+    const seeded = (index: number, salt: number) => {
+      const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+      return value - Math.floor(value);
+    };
     for (let index = 0; index < count; index += 1) {
-      const radius = 3 + Math.random() * 7;
-      const angle = Math.random() * Math.PI * 2;
-      array[index * 3] = Math.cos(angle) * radius + (Math.random() - 0.5) * 4;
-      array[index * 3 + 1] = Math.sin(angle) * radius * 0.58 + (Math.random() - 0.5) * 3;
-      array[index * 3 + 2] = -2 - Math.random() * 8;
+      const radius = 3 + seeded(index, 1) * 7;
+      const angle = seeded(index, 2) * Math.PI * 2;
+      array[index * 3] = Math.cos(angle) * radius + (seeded(index, 3) - 0.5) * 4;
+      array[index * 3 + 1] = Math.sin(angle) * radius * 0.58 + (seeded(index, 4) - 0.5) * 3;
+      array[index * 3 + 2] = -2 - seeded(index, 5) * 8;
     }
     return array;
   }, [count]);
